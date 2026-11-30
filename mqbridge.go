@@ -81,8 +81,7 @@ func (b *Bridge) Run(ctx context.Context) error {
 			injectTraceContext(ctx, msg.Headers)
 
 			if err := b.publish(ctx, pub, msg); err != nil {
-				var msgErr *MessageError
-				if errors.As(err, &msgErr) {
+				if _, ok := errors.AsType[*MessageError](err); ok {
 					b.metrics.messagesDropped.Add(ctx, 1, metric.WithAttributeSet(b.srcAttrs))
 					b.logger.ErrorContext(ctx, "dropping malformed message",
 						"destination_type", pub.Type(),

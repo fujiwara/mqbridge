@@ -2,61 +2,50 @@ package mqbridge
 
 import (
 	"fmt"
-	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
 
-	"github.com/fujiwara/sakura-secrets-cli/localserver"
-	saclient "github.com/sacloud/saclient-go"
-	secretmanager "github.com/sacloud/secretmanager-api-go"
-	v1 "github.com/sacloud/secretmanager-api-go/apis/v1"
+	"github.com/sacloud/sacloud-sdk-go/api/secretmanager"
+	"github.com/sacloud/sacloud-sdk-go/common/saclient"
+	smmock "github.com/sacloud/sakumock/secretmanager"
 )
 
-const secretManagerAPIPrefix = "/api/cloud/1.1"
-
-func setupSecretManagerLocalServer(t *testing.T) *httptest.Server {
+// setupSecretManagerLocalServer starts a SecretManager mock server and sets
+// environment variables so that the secret() Jsonnet function connects to it.
+func setupSecretManagerLocalServer(t *testing.T) *smmock.Server {
 	t.Helper()
-	srv := localserver.NewServer(secretManagerAPIPrefix)
-	ts := httptest.NewServer(srv)
-	t.Cleanup(ts.Close)
-	t.Setenv("SAKURA_API_ROOT_URL", ts.URL+secretManagerAPIPrefix)
+	srv := smmock.NewTestServer(smmock.Config{})
+	t.Cleanup(srv.Close)
+	t.Setenv("SAKURA_ENDPOINTS_SECRETMANAGER", srv.TestURL())
 	t.Setenv("SAKURA_ACCESS_TOKEN", "dummy")
 	t.Setenv("SAKURA_ACCESS_TOKEN_SECRET", "dummy")
-	return ts
+	return srv
 }
 
-func createTestSecret(t *testing.T, serverURL, vaultID, name, value string) {
+// createTestSecret creates a secret on the mock server configured by
+// setupSecretManagerLocalServer (the client reads the same environment).
+func createTestSecret(t *testing.T, vaultID, name, value string) {
 	t.Helper()
 	var sa saclient.Client
-	if err := sa.SetEnviron([]string{
-		"SAKURA_API_ROOT_URL=" + serverURL + secretManagerAPIPrefix,
-		"SAKURA_ACCESS_TOKEN=dummy",
-		"SAKURA_ACCESS_TOKEN_SECRET=dummy",
-	}); err != nil {
-		t.Fatal(err)
-	}
-	if err := sa.Populate(); err != nil {
-		t.Fatal(err)
-	}
 	client, err := secretmanager.NewClient(&sa)
 	if err != nil {
 		t.Fatal(err)
 	}
 	secOp := secretmanager.NewSecretOp(client, vaultID)
-	if _, err := secOp.Create(t.Context(), v1.CreateSecret{Name: name, Value: value}); err != nil {
+	if _, err := secOp.Create(t.Context(), secretmanager.CreateSecretParams{Name: name, Value: value}); err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestSecretInJsonnetConfig(t *testing.T) {
-	ts := setupSecretManagerLocalServer(t)
+	setupSecretManagerLocalServer(t)
 
 	vaultID := "test-vault-jsonnet"
 	secretName := "simplemq-api-key"
 	secretValue := "jsonnet-secret-value"
 
-	createTestSecret(t, ts.URL, vaultID, secretName, secretValue)
+	createTestSecret(t, vaultID, secretName, secretValue)
 
 	configContent := `local secret = std.native('secret');
 {
@@ -105,13 +94,13 @@ func TestSecretInJsonnetConfig(t *testing.T) {
 }
 
 func TestSecretWithVersionInJsonnetConfig(t *testing.T) {
-	ts := setupSecretManagerLocalServer(t)
+	setupSecretManagerLocalServer(t)
 
 	vaultID := "test-vault-jsonnet-ver"
 	secretName := "simplemq-api-key"
 
-	createTestSecret(t, ts.URL, vaultID, secretName, "old-key")
-	createTestSecret(t, ts.URL, vaultID, secretName, "new-key")
+	createTestSecret(t, vaultID, secretName, "old-key")
+	createTestSecret(t, vaultID, secretName, "new-key")
 
 	configContent := fmt.Sprintf(`local secret = std.native('secret');
 {
