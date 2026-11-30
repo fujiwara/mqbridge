@@ -10,9 +10,9 @@ import (
 	"time"
 
 	"github.com/fujiwara/mqbridge"
-	"github.com/fujiwara/simplemq-cli/localserver"
 	"github.com/google/uuid"
 	amqp "github.com/rabbitmq/amqp091-go"
+	smqmock "github.com/sacloud/sakumock/simplemq"
 	"go.opentelemetry.io/otel"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 
@@ -59,7 +59,7 @@ func requireRabbitMQ(t *testing.T) *amqp.Connection {
 
 type testEnv struct {
 	t            *testing.T
-	smqServer    *localserver.Server
+	smqServer    *smqmock.Server
 	smqClient    *message.Client
 	rmqConn      *amqp.Connection
 	ctx          context.Context
@@ -80,7 +80,7 @@ func init() {
 
 func newTestEnv(t *testing.T, needsRabbitMQ bool) *testEnv {
 	t.Helper()
-	smqServer := localserver.NewTestServer(localserver.Config{APIKey: testAPIKey})
+	smqServer := smqmock.NewTestServer(smqmock.Config{APIKey: testAPIKey})
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	t.Cleanup(func() {
 		cancel()

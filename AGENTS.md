@@ -28,14 +28,13 @@ go fmt ./...
 - `rabbitmq.go` — RabbitMQ subscriber/publisher (`amqp091-go`)
 - `simplemq.go` — SimpleMQ subscriber/publisher (`simplemq-api-go`)
 - `message.go` — SimpleMQ→RabbitMQ JSON message format
-- `secretmanager.go` — Secret Manager native function for Jsonnet
 - `cmd/mqbridge/main.go` — minimal main, just calls `mqbridge.RunCLI(ctx)`
 
 ## Conventions
 
 - CLI logic lives in `mqbridge` package (not `main`) for testability
 - Test files are split by module: `config_test.go`, `message_test.go`, `mqbridge_test.go`
-- Integration tests use RabbitMQ container + `simplemq-cli/localserver` in-process
+- Integration tests use RabbitMQ container + `sakumock` (SimpleMQ and Secret Manager mocks) in-process
 - In CI (`CI` env var set), integration tests fail instead of skip when RabbitMQ is unavailable
 - SimpleMQ message content is base64-encoded
 - SimpleMQ default API URL comes from `simplemq.DefaultMessageAPIRootURL` (SDK), not hardcoded
@@ -57,9 +56,9 @@ go fmt ./...
 | `github.com/rabbitmq/amqp091-go` | RabbitMQ AMQP client |
 | `github.com/sacloud/simplemq-api-go` | SimpleMQ API client |
 | `github.com/fujiwara/jsonnet-armed` | Jsonnet config evaluation |
-| `github.com/fujiwara/simplemq-cli` | simplemq-localserver (test) |
-| `github.com/sacloud/secretmanager-api-go` | Sakura Cloud Secret Manager client |
-| `github.com/fujiwara/sakura-secrets-cli` | sakura-secrets-localserver (test) |
+| `github.com/fujiwara/sakura-secrets-cli` | Secret Manager native function for Jsonnet `secret()` |
+| `github.com/sacloud/sakumock` | SimpleMQ and Secret Manager mock servers (test) |
+| `github.com/sacloud/sacloud-sdk-go` | Secret Manager client used to set up test secrets |
 | `github.com/fujiwara/sloghandler` | Structured log handler (colored text with source) |
 | `github.com/fujiwara/sloghandler/otelmetrics` | slog handler for log level metrics via OpenTelemetry |
 | `go.opentelemetry.io/otel` | OpenTelemetry API |
