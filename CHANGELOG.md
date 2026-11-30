@@ -1,5 +1,10 @@
 # Changelog
 
+## [v0.5.0](https://github.com/fujiwara/mqbridge/compare/v0.4.3...v0.5.0) - 2026-11-30
+
+- Rename CLAUDE.md to AGENTS.md by @fujiwara in https://github.com/fujiwara/mqbridge/pull/72
+- Update dependencies and use sakumock for tests by @fujiwara in https://github.com/fujiwara/mqbridge/pull/74
+
 ## [v0.4.3](https://github.com/fujiwara/mqbridge/compare/v0.4.2...v0.4.3) - 2026-04-16
 - Fix OTel provider shutdown failing with context canceled by @fujiwara in https://github.com/fujiwara/mqbridge/pull/57
 
