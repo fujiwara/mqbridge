@@ -1,69 +1,25 @@
 # mqbridge
 
-RabbitMQ と SimpleMQ 間のメッセージブリッジ。
+Message bridge between RabbitMQ and SAKURA Cloud SimpleMQ.
+
+User-facing behavior and configuration are documented in `README.md` and `spec.md`. This file only records what cannot be read off the code.
 
 ## Build & Test
 
 ```bash
-# Build
 go build ./cmd/mqbridge
-
-# Test (requires RabbitMQ running on localhost:5672)
-docker compose up -d
+docker compose up -d   # RabbitMQ on localhost:5672
 go test -v -race ./...
-
-# Format (must run before commit)
-go fmt ./...
 ```
 
-## Architecture
-
-- `mqbridge.go` — `Subscriber`/`Publisher` interfaces, `Bridge`, `App` orchestration
-- `export_test.go` — Test helpers that need access to unexported fields (e.g. `NewBridgeForTest`)
-- `config.go` — Config structs, Jsonnet loader (`jsonnet-armed`)
-- `cli.go` — CLI definition (`kong`), `RunCLI()` entry point
-- `metrics.go` — OpenTelemetry metrics instruments and provider setup (metrics + tracing)
-- `trace.go` — OpenTelemetry trace context propagation (W3C traceparent extract/inject)
-- `trace_log.go` — slog handler wrapper that adds trace_id/span_id to log records
-- `rabbitmq.go` — RabbitMQ subscriber/publisher (`amqp091-go`)
-- `simplemq.go` — SimpleMQ subscriber/publisher (`sacloud-sdk-go/api/simplemq`)
-- `message.go` — SimpleMQ→RabbitMQ JSON message format
-- `cmd/mqbridge/main.go` — minimal main, just calls `mqbridge.RunCLI(ctx)`
+- SimpleMQ and Secret Manager tests need no external service (in-process mocks).
+- Tests that need RabbitMQ are skipped locally when it is unreachable, so start it before changing RabbitMQ-related code. In CI (`CI` set) an unreachable RabbitMQ is a failure.
 
 ## Conventions
 
-- CLI logic lives in `mqbridge` package (not `main`) for testability
-- Test files are split by module: `config_test.go`, `message_test.go`, `mqbridge_test.go`
-- Integration tests use RabbitMQ container + `sakumock` (SimpleMQ and Secret Manager mocks) in-process
-- In CI (`CI` env var set), integration tests fail instead of skip when RabbitMQ is unavailable
-- SimpleMQ message content is base64-encoded
-- SimpleMQ default API URL comes from `simplemq.DefaultMessageAPIRootURL` (SDK), not hardcoded
-- Config uses Jsonnet (`jsonnet-armed`), unknown fields cause error on validate
-
-## Tips
-
-- Use `t.Context()` in tests instead of `context.Background()`
-- Run `go fix ./...` before commit to apply automatic modernizations (e.g. range over int)
-- Constants and default values should come from upstream SDK when available, not be hardcoded
-- When adding a new feature, add tests that cover both single and multiple destinations (fan-out)
-- Use `export_test.go` (package `mqbridge`, not `mqbridge_test`) for test helpers that need access to unexported fields. Do not put test-only helpers in production code files
-
-## Dependencies
-
-| Library | Purpose |
-|---------|---------|
-| `github.com/alecthomas/kong` | CLI parser |
-| `github.com/rabbitmq/amqp091-go` | RabbitMQ AMQP client |
-| `github.com/sacloud/sacloud-sdk-go` | SimpleMQ API client (`api/simplemq`), Secret Manager client used to set up test secrets |
-| `github.com/fujiwara/jsonnet-armed` | Jsonnet config evaluation |
-| `github.com/fujiwara/sakura-secrets-cli` | Secret Manager native function for Jsonnet `secret()` |
-| `github.com/sacloud/sakumock` | SimpleMQ and Secret Manager mock servers (test) |
-| `github.com/fujiwara/sloghandler` | Structured log handler (colored text with source) |
-| `github.com/fujiwara/sloghandler/otelmetrics` | slog handler for log level metrics via OpenTelemetry |
-| `go.opentelemetry.io/otel` | OpenTelemetry API |
-| `go.opentelemetry.io/otel/sdk/metric` | OpenTelemetry metrics SDK |
-| `go.opentelemetry.io/otel/sdk/trace` | OpenTelemetry tracing SDK |
-| `go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp` | OTLP HTTP metrics exporter |
-| `go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc` | OTLP gRPC metrics exporter |
-| `go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp` | OTLP HTTP trace exporter |
-| `go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc` | OTLP gRPC trace exporter |
+- CLI logic lives in the `mqbridge` package, not `main`, for testability.
+- Take constants and defaults from upstream SDKs when available (e.g. the SimpleMQ default API URL) instead of hardcoding them.
+- Test helpers that need unexported fields go in `export_test.go` (package `mqbridge`, not `mqbridge_test`). Do not put test-only helpers in production code files.
+- When adding a feature, add tests that cover both a single destination and multiple destinations (fan-out).
+- Use `t.Context()` instead of `context.Background()` in tests.
+- Run `go fmt ./...` and `go fix ./...` before commit.
