@@ -148,24 +148,7 @@ Metrics are configured via standard OpenTelemetry environment variables:
 - `OTEL_EXPORTER_OTLP_HEADERS` — Additional headers for the exporter.
 - `OTEL_EXPORTER_OTLP_PROTOCOL` — Protocol: `http/protobuf` (default) or `grpc`.
 
-## 6. Libraries
-
-| Library | Purpose |
-|---------|---------|
-| `github.com/alecthomas/kong` | CLI parser |
-| `github.com/rabbitmq/amqp091-go` | RabbitMQ AMQP client |
-| `github.com/sacloud/sacloud-sdk-go` | SimpleMQ API client (`api/simplemq`) |
-| `github.com/fujiwara/jsonnet-armed` | Jsonnet config evaluation |
-| `github.com/fujiwara/simplemq-cli` | simplemq-localserver (test) |
-| `github.com/sacloud/secretmanager-api-go` | Sakura Cloud Secret Manager client |
-| `github.com/fujiwara/sakura-secrets-cli` | sakura-secrets-localserver (test) |
-| `github.com/fujiwara/sloghandler` | Structured log handler (colored text with source) |
-| `go.opentelemetry.io/otel` | OpenTelemetry API |
-| `go.opentelemetry.io/otel/sdk/metric` | OpenTelemetry metrics SDK |
-| `go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp` | OTLP HTTP metrics exporter |
-| `go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc` | OTLP gRPC metrics exporter |
-
-## 7. Package Structure
+## 6. Package Structure
 
 ```
 mqbridge/
@@ -184,7 +167,7 @@ mqbridge/
 └── spec.md
 ```
 
-## 8. Core Interfaces
+## 7. Core Interfaces
 
 ```go
 // Subscriber consumes messages from a source
@@ -211,20 +194,20 @@ type Bridge struct {
 - **SimpleMQSubscriber**: Receive via polling and pass messages to the handler. Delete after handler succeeds.
 - **SimpleMQPublisher**: Send message body as-is.
 
-## 9. Error Handling & Reliability
+## 8. Error Handling & Reliability
 
 - **RabbitMQ**: Reconnect with retry on connection loss.
 - **SimpleMQ**: Retry on HTTP errors.
 - **Message processing failure**: RabbitMQ uses Nack (requeue); SimpleMQ does not delete (redelivery after visibility timeout).
 - **Graceful shutdown**: On SIGTERM/SIGINT, stop all bridges and wait for in-flight messages to complete.
 
-## 10. Testing
+## 9. Testing
 
 - **RabbitMQ**: Start a standalone RabbitMQ container via `docker-compose.yml`.
-- **SimpleMQ**: Start `github.com/fujiwara/simplemq-cli` localserver package in-process.
+- **SimpleMQ**: Start the `github.com/sacloud/sakumock` SimpleMQ mock server in-process.
 - **Integration test**: Start both and verify bidirectional message forwarding.
 
-## 11. Docker Compose
+## 10. Docker Compose
 
 ```yaml
 services:
