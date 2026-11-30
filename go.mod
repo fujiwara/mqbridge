@@ -12,7 +12,6 @@ require (
 	github.com/rabbitmq/amqp091-go v1.17.0
 	github.com/sacloud/sacloud-sdk-go v0.8.0
 	github.com/sacloud/sakumock v0.15.1
-	github.com/sacloud/simplemq-api-go v0.5.2
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc v1.47.0
 	go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetrichttp v1.47.0
@@ -56,10 +55,7 @@ require (
 	github.com/ncruces/go-strftime v1.1.0 // indirect
 	github.com/ogen-go/ogen v1.26.0 // indirect
 	github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec // indirect
-	github.com/sacloud/api-client-go v0.3.6 // indirect
-	github.com/sacloud/go-http v0.1.10 // indirect
-	github.com/sacloud/packages-go v0.1.1 // indirect
-	github.com/sacloud/saclient-go v0.4.1 // indirect
+	github.com/rogpeppe/go-internal v1.9.0 // indirect
 	github.com/segmentio/asm v1.2.1 // indirect
 	github.com/shopspring/decimal v1.6.0 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.2 // indirect

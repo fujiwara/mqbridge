@@ -154,7 +154,7 @@ Metrics are configured via standard OpenTelemetry environment variables:
 |---------|---------|
 | `github.com/alecthomas/kong` | CLI parser |
 | `github.com/rabbitmq/amqp091-go` | RabbitMQ AMQP client |
-| `github.com/sacloud/simplemq-api-go` | SimpleMQ API client |
+| `github.com/sacloud/sacloud-sdk-go` | SimpleMQ API client (`api/simplemq`) |
 | `github.com/fujiwara/jsonnet-armed` | Jsonnet config evaluation |
 | `github.com/fujiwara/simplemq-cli` | simplemq-localserver (test) |
 | `github.com/sacloud/secretmanager-api-go` | Sakura Cloud Secret Manager client |

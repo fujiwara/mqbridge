@@ -26,7 +26,7 @@ go fmt ./...
 - `trace.go` — OpenTelemetry trace context propagation (W3C traceparent extract/inject)
 - `trace_log.go` — slog handler wrapper that adds trace_id/span_id to log records
 - `rabbitmq.go` — RabbitMQ subscriber/publisher (`amqp091-go`)
-- `simplemq.go` — SimpleMQ subscriber/publisher (`simplemq-api-go`)
+- `simplemq.go` — SimpleMQ subscriber/publisher (`sacloud-sdk-go/api/simplemq`)
 - `message.go` — SimpleMQ→RabbitMQ JSON message format
 - `cmd/mqbridge/main.go` — minimal main, just calls `mqbridge.RunCLI(ctx)`
 
@@ -54,11 +54,10 @@ go fmt ./...
 |---------|---------|
 | `github.com/alecthomas/kong` | CLI parser |
 | `github.com/rabbitmq/amqp091-go` | RabbitMQ AMQP client |
-| `github.com/sacloud/simplemq-api-go` | SimpleMQ API client |
+| `github.com/sacloud/sacloud-sdk-go` | SimpleMQ API client (`api/simplemq`), Secret Manager client used to set up test secrets |
 | `github.com/fujiwara/jsonnet-armed` | Jsonnet config evaluation |
 | `github.com/fujiwara/sakura-secrets-cli` | Secret Manager native function for Jsonnet `secret()` |
 | `github.com/sacloud/sakumock` | SimpleMQ and Secret Manager mock servers (test) |
-| `github.com/sacloud/sacloud-sdk-go` | Secret Manager client used to set up test secrets |
 | `github.com/fujiwara/sloghandler` | Structured log handler (colored text with source) |
 | `github.com/fujiwara/sloghandler/otelmetrics` | slog handler for log level metrics via OpenTelemetry |
 | `go.opentelemetry.io/otel` | OpenTelemetry API |
