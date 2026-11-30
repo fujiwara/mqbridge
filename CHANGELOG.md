@@ -1,5 +1,9 @@
 # Changelog
 
+## [v0.5.1](https://github.com/fujiwara/mqbridge/compare/v0.5.0...v0.5.1) - 2026-11-30
+
+- Use sacloud-sdk-go for the SimpleMQ client by @fujiwara in https://github.com/fujiwara/mqbridge/pull/75
+
 ## [v0.5.0](https://github.com/fujiwara/mqbridge/compare/v0.4.3...v0.5.0) - 2026-11-30
 
 - Rename CLAUDE.md to AGENTS.md by @fujiwara in https://github.com/fujiwara/mqbridge/pull/72
